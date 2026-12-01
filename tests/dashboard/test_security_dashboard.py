@@ -12,7 +12,6 @@ def test_anonymous_user_cannot_access_dashboard():
         reverse("dashboard"),
         reverse("dashboard-overview-partial"),
         reverse("dashboard-weekly-partial"),
-        reverse("dashboard-period-partial"),
         reverse("dashboard-monthly-partial"),
         reverse("dashboard-verifications-partial"),
         reverse("dashboard-verifications-export"),
@@ -80,7 +79,6 @@ def test_regular_user_restricted_to_own_driver_record():
     partials = [
         reverse("dashboard-overview-partial"),
         reverse("dashboard-weekly-partial"),
-        reverse("dashboard-period-partial"),
         reverse("dashboard-monthly-partial"),
         reverse("dashboard-verifications-partial"),
         reverse("dashboard-verifications-export"),

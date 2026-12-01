@@ -38,11 +38,6 @@ urlpatterns = [
         name="dashboard-weekly-partial",
     ),
     path(
-        "dashboard/partials/period/",
-        dashboard_views.period_partial,
-        name="dashboard-period-partial",
-    ),
-    path(
         "dashboard/partials/monthly/",
         dashboard_views.monthly_partial,
         name="dashboard-monthly-partial",

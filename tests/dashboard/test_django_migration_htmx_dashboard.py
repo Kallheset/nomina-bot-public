@@ -11,7 +11,7 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.test import Client, RequestFactory, override_settings
-from django.urls import resolve, reverse
+from django.urls import Resolver404, resolve, reverse
 
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "nomina.config.settings")
@@ -44,7 +44,6 @@ def test_dashboard_app_is_installed_and_url_routes_resolve_to_views():
     page_match = resolve("/dashboard/")
     overview_match = resolve("/dashboard/partials/overview/")
     weekly_match = resolve("/dashboard/partials/weekly/")
-    period_match = resolve("/dashboard/partials/period/")
     monthly_match = resolve("/dashboard/partials/monthly/")
     verifications_match = resolve("/dashboard/partials/verifications/")
     verifications_export_match = resolve("/dashboard/exports/verifications.csv")
@@ -56,7 +55,9 @@ def test_dashboard_app_is_installed_and_url_routes_resolve_to_views():
     assert page_match.func.__module__ == "nomina.dashboard.views"
     assert overview_match.url_name == "dashboard-overview-partial"
     assert weekly_match.url_name == "dashboard-weekly-partial"
-    assert period_match.url_name == "dashboard-period-partial"
+    # No dashboard screen loaded the period partial, so the route was removed.
+    with pytest.raises(Resolver404):
+        resolve("/dashboard/partials/period/")
     assert monthly_match.url_name == "dashboard-monthly-partial"
     assert verifications_match.url_name == "dashboard-verifications-partial"
     assert verifications_export_match.url_name == "dashboard-verifications-export"
@@ -205,7 +206,7 @@ def test_dashboard_template_directory_structure_contains_pages_and_htmx_partials
     assert (template_root / "pages" / "dashboard" / "index.html").is_file()
     assert (template_root / "partials" / "dashboard" / "overview.html").is_file()
     assert (template_root / "partials" / "dashboard" / "weekly.html").is_file()
-    assert (template_root / "partials" / "dashboard" / "period.html").is_file()
+    assert not (template_root / "partials" / "dashboard" / "period.html").exists()
     assert (template_root / "partials" / "dashboard" / "monthly.html").is_file()
     assert (template_root / "partials" / "dashboard" / "verifications.html").is_file()
     assert (template_root / "partials" / "dashboard" / "cargar_datos.html").is_file()
@@ -1909,7 +1910,6 @@ def test_period_summary_uses_in_memory_weekly_target_fallback_when_missing(
 def test_periodic_partials_parse_dates_and_render_dashboard_fragments():
     from nomina.dashboard.views import (
         monthly_partial,
-        period_partial,
         verifications_partial,
         weekly_partial,
     )
@@ -1917,14 +1917,6 @@ def test_periodic_partials_parse_dates_and_render_dashboard_fragments():
     request_weekly = _staff_request(
         "/dashboard/partials/weekly/",
         query={"user_id": 7, "week_start": "2026-05-18"},
-    )
-    request_period = _staff_request(
-        "/dashboard/partials/period/",
-        query={
-            "user_id": 7,
-            "anticipo_start": "2026-05-01",
-            "anticipo_end": "2026-05-15",
-        },
     )
     request_monthly = _staff_request(
         "/dashboard/partials/monthly/",
@@ -1940,9 +1932,6 @@ def test_periodic_partials_parse_dates_and_render_dashboard_fragments():
             "nomina.dashboard.views.get_user_weekly_summary", return_value="weekly"
         ) as weekly,
         patch(
-            "nomina.dashboard.views.get_user_period_summary", return_value="period"
-        ) as period,
-        patch(
             "nomina.dashboard.views.get_user_monthly_summary", return_value="monthly"
         ) as monthly,
         patch(
@@ -1952,16 +1941,10 @@ def test_periodic_partials_parse_dates_and_render_dashboard_fragments():
         patch("nomina.dashboard.views.render") as render,
     ):
         weekly_partial(request_weekly)
-        period_partial(request_period)
         monthly_partial(request_monthly)
         verifications_partial(request_verifications)
 
     assert weekly.call_args.kwargs == {"user_id": 7, "week_start": date(2026, 5, 18)}
-    assert period.call_args.kwargs == {
-        "user_id": 7,
-        "anticipo_start": date(2026, 5, 1),
-        "anticipo_end": date(2026, 5, 15),
-    }
     assert monthly.call_args.kwargs == {"user_id": 7, "year": 2026, "month": 5}
     assert verifications.call_args.kwargs == {
         "user_id": 7,
@@ -1970,7 +1953,6 @@ def test_periodic_partials_parse_dates_and_render_dashboard_fragments():
     }
     assert [call.args[1] for call in render.call_args_list] == [
         "partials/dashboard/weekly.html",
-        "partials/dashboard/period.html",
         "partials/dashboard/monthly.html",
         "partials/dashboard/verifications.html",
     ]

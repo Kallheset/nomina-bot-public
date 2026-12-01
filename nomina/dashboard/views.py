@@ -300,29 +300,6 @@ def delete_daily_record(request: HttpRequest, user_id: int, fecha: str) -> HttpR
 
 
 @login_required
-def period_partial(request: HttpRequest) -> HttpResponse:
-    today = date.today()
-    default_start, default_end = _current_payment_range(today)
-    try:
-        requested_user_id = dashboard_services.parse_int_param(request, "user_id")
-        user_id = check_dashboard_permission(request, requested_user_id)
-        period = get_user_period_summary(
-            user_id=user_id,
-            anticipo_start=dashboard_services.parse_date_param(
-                request, "anticipo_start", default_start
-            ),
-            anticipo_end=dashboard_services.parse_date_param(
-                request, "anticipo_end", default_end
-            ),
-        )
-    except ValueError:
-        return _invalid_dashboard_query_response()
-    return render(
-        request, "partials/dashboard/period.html", {"period": period, "money": money}
-    )
-
-
-@login_required
 def monthly_partial(request: HttpRequest) -> HttpResponse:
     try:
         selected_date = _selected_date(request)
