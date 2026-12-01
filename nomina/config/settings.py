@@ -19,19 +19,19 @@ env = environ.Env(
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
-# Usamos un valor inseguro por defecto solo si DEBUG es True, si no (en prod) exigimos la variable
-_default_secret = (
-    "unsafe-dev-secret-key"
-    if env.bool("DJANGO_DEBUG", default=False)
-    else environ.Env.NOTSET
-)
-SECRET_KEY = env(
-    "DJANGO_SECRET_KEY", default=env("SECRET_TOKEN", default=_default_secret)
-)
+# Use an insecure local-only fallback when debugging; production requires its own key.
+DEBUG = env.bool("DJANGO_DEBUG", default=False)
+_default_secret = "unsafe-dev-secret-key" if DEBUG else environ.Env.NOTSET
+SECRET_KEY = env("DJANGO_SECRET_KEY", default=_default_secret)
 SECRET_TOKEN = env("SECRET_TOKEN", default="")
+if not DEBUG:
+    if not SECRET_KEY or not SECRET_KEY.strip():
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY is required and cannot be empty.")
+    if SECRET_TOKEN and SECRET_KEY == SECRET_TOKEN:
+        raise ImproperlyConfigured("DJANGO_SECRET_KEY must not match SECRET_TOKEN.")
+
 TELEGRAM_BOT_TOKEN = env("TELEGRAM_BOT_TOKEN", default="")
 WEBHOOK_URL = env("WEBHOOK_URL", default="")
-DEBUG = env.bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = parse_csv_env(
     env("DJANGO_ALLOWED_HOSTS", default="localhost,127.0.0.1")
 )

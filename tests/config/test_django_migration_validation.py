@@ -70,7 +70,7 @@ def test_django_security_settings_enable_hsts_only_outside_debug():
     assert completed.stdout.strip() == "3600 False False"
 
 
-def _settings_process(environment_overrides: dict[str, str]):
+def _settings_process(environment_overrides: dict[str, str | None]):
     environment = os.environ.copy()
     environment.update(
         {
@@ -81,9 +81,13 @@ def _settings_process(environment_overrides: dict[str, str]):
             "SECRET_TOKEN": "",
             "TELEGRAM_BOT_TOKEN": "",
             "WEBHOOK_URL": "",
-            **environment_overrides,
         }
     )
+    for name, value in environment_overrides.items():
+        if value is None:
+            environment.pop(name, None)
+        else:
+            environment[name] = value
     return subprocess.run(
         [
             sys.executable,
@@ -100,6 +104,62 @@ def test_production_dashboard_only_allows_empty_telegram_secret():
     completed = _settings_process({})
     assert completed.returncode == 0
     assert completed.stdout.strip() == "loaded False"
+
+
+def test_production_requires_a_non_empty_independent_django_secret_key():
+    completed = _settings_process(
+        {
+            "DJANGO_SECRET_KEY": "",
+            "SECRET_TOKEN": "telegram-webhook-secret",
+        }
+    )
+
+    assert completed.returncode != 0
+    assert "DJANGO_SECRET_KEY is required" in completed.stderr
+
+
+def test_production_rejects_a_whitespace_only_django_secret_key():
+    completed = _settings_process({"DJANGO_SECRET_KEY": "   "})
+
+    assert completed.returncode != 0
+    assert "DJANGO_SECRET_KEY is required" in completed.stderr
+
+
+def test_production_rejects_a_django_key_that_matches_the_telegram_secret():
+    completed = _settings_process(
+        {
+            "DJANGO_SECRET_KEY": "shared-secret",
+            "SECRET_TOKEN": "shared-secret",
+        }
+    )
+
+    assert completed.returncode != 0
+    assert "must not match SECRET_TOKEN" in completed.stderr
+
+
+def test_production_requires_django_secret_key_when_only_telegram_secret_is_set():
+    completed = _settings_process(
+        {
+            "DJANGO_SECRET_KEY": None,
+            "SECRET_TOKEN": "telegram-webhook-secret",
+        }
+    )
+
+    assert completed.returncode != 0
+    assert "DJANGO_SECRET_KEY" in completed.stderr
+
+
+def test_production_does_not_use_telegram_secret_as_django_secret_key():
+    completed = _settings_process(
+        {
+            "DJANGO_SECRET_KEY": "",
+            "SECRET_TOKEN": "telegram-webhook-secret",
+            "TELEGRAM_BOT_TOKEN": "configured",
+        }
+    )
+
+    assert completed.returncode != 0
+    assert "DJANGO_SECRET_KEY is required" in completed.stderr
 
 
 def test_production_telegram_configuration_requires_webhook_secret():

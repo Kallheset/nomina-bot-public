@@ -1,7 +1,11 @@
-from nomina.config.settings import *  # noqa: F401,F403
-from nomina.config.settings import env
-
 import os
+
+# Production settings require their own DJANGO_SECRET_KEY outside DEBUG; tests
+# (CI has no .env) get a throwaway one that differs from SECRET_TOKEN.
+os.environ.setdefault("DJANGO_SECRET_KEY", "django-test-only-secret-key")
+
+from nomina.config.settings import *  # noqa: E402,F401,F403
+from nomina.config.settings import env  # noqa: E402
 from urllib.parse import urlparse
 from django.core.exceptions import ImproperlyConfigured
 from nomina.config.env import django_database_url_from_env

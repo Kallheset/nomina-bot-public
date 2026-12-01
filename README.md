@@ -286,7 +286,7 @@ El reporte de cobertura se publica en el resumen del job de GitHub Actions.
 | `DATABASE_URL` * | PostgreSQL sync URL (`postgresql://...`) |
 | `SECRET_TOKEN` * | Token de validación de webhook |
 | `WEBHOOK_URL` | URL pública en producción |
-| `DJANGO_SECRET_KEY` * | Secret key Django |
+| `DJANGO_SECRET_KEY` * | Secret key Django. Obligatoria con `DJANGO_DEBUG=False` y distinta de `SECRET_TOKEN`; si falta, la app no arranca |
 | `DJANGO_DEBUG` | Debug Django |
 | `DJANGO_ALLOWED_HOSTS` | Hosts permitidos Django |
 | `CELERY_BROKER_URL` | Redis broker Celery |

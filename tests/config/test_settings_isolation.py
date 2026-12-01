@@ -69,6 +69,9 @@ def test_production_fails_when_database_url_has_weak_password():
         {
             "DJANGO_DEBUG": "False",
             "DATABASE_URL": "postgresql://myuser:123456@prod-db:5432/nomina_prod",
+            # A valid key, so the weak-password check is the one that fails.
+            "DJANGO_SECRET_KEY": "some-production-level-secret-key-123456",
+            "SECRET_TOKEN": "some-token",
         }
     )
     assert res.returncode != 0
@@ -82,6 +85,9 @@ def test_production_fails_when_database_url_password_matches_username():
         {
             "DJANGO_DEBUG": "False",
             "DATABASE_URL": "postgresql://admin_user:admin_user@prod-db:5432/nomina_prod",
+            # A valid key, so the weak-password check is the one that fails.
+            "DJANGO_SECRET_KEY": "some-production-level-secret-key-123456",
+            "SECRET_TOKEN": "some-token",
         }
     )
     assert res.returncode != 0
@@ -356,3 +362,31 @@ def test_backup_script_execution_and_rotation(tmp_path):
         or "pg_dump" in content
         or len(content) > 0
     )
+
+
+def test_test_settings_load_without_debug_or_a_django_secret_key():
+    # CI runs with no .env, DJANGO_DEBUG unset (False) and no DJANGO_SECRET_KEY;
+    # production settings now require that key, so test settings must supply it.
+    env = os.environ.copy()
+    for var in ["DJANGO_SECRET_KEY", "TEST_DATABASE_URL"]:
+        env.pop(var, None)
+    env.update(
+        {
+            # Set explicitly: a developer .env would otherwise hide a missing one.
+            "DATABASE_URL": "sqlite:///:memory:",
+            "DJANGO_DEBUG": "False",
+            "SECRET_TOKEN": "test-secret",
+            "USE_POSTGRES_TESTS": "False",
+            "DJANGO_SETTINGS_MODULE": "nomina.config.test_settings",
+        }
+    )
+    res = subprocess.run(
+        [sys.executable, "-c", "import django; django.setup(); print('SETUP_OK')"],
+        capture_output=True,
+        text=True,
+        env=env,
+        cwd=str(PROJECT_ROOT),
+    )
+
+    assert res.returncode == 0, res.stderr[-500:]
+    assert "SETUP_OK" in res.stdout
