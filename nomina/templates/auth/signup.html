@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crear cuenta | N&oacute;mina</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #020617; color: #e2e8f0; }
+    .shell { min-height: 100vh; display: grid; place-items: center; padding: 2rem; }
+    .card { width: min(100%, 30rem); background: rgba(15, 23, 42, .92); border: 1px solid #334155; border-radius: 1rem; padding: 2rem; box-shadow: 0 20px 45px rgba(0, 0, 0, .35); }
+    h1 { margin: 0 0 .75rem; font-size: 1.75rem; }
+    p { color: #94a3b8; margin: 0 0 1.5rem; }
+    label { display: block; margin-bottom: .4rem; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; padding: .9rem 1rem; border-radius: .8rem; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; margin-bottom: 1rem; }
+    button, .link-button { width: 100%; border: 0; border-radius: .8rem; padding: .95rem 1rem; background: #2563eb; color: white; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+    .secondary { background: transparent; border: 1px solid #475569; margin-top: .75rem; }
+    .errors, .help { margin-bottom: 1rem; padding: .9rem 1rem; border-radius: .8rem; }
+    .errors { background: rgba(127, 29, 29, .28); border: 1px solid #ef4444; color: #fecaca; }
+    .help { background: rgba(30, 41, 59, .72); border: 1px solid #334155; color: #cbd5e1; }
+    ul { margin: 0; padding-left: 1rem; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="card">
+      <h1>Crear cuenta</h1>
+      <p>Registrá un usuario de producto para entrar al dashboard.</p>
+      {% if form.non_field_errors %}
+        <div class="errors">{{ form.non_field_errors }}</div>
+      {% endif %}
+      <div class="help">
+        <strong>Importante:</strong> este acceso se vincula con Telegram desde el dashboard.
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="errors">{{ form.username.errors }}</div>{% endif %}
+        <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+        {{ form.password1 }}
+        {% if form.password1.errors %}<div class="errors">{{ form.password1.errors }}</div>{% endif %}
+        <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}<div class="errors">{{ form.password2.errors }}</div>{% endif %}
+        <button type="submit">Crear cuenta</button>
+      </form>
+      <a class="link-button secondary" href="{% url 'login' %}">Ya tengo cuenta</a>
+    </section>
+  </main>
+</body>
+</html>

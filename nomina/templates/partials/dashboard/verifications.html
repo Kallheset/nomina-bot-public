@@ -1,0 +1,53 @@
+<article aria-labelledby="verifications-title">
+  <h2 id="verifications-title">Auditor&iacute;a de n&oacute;mina</h2>
+  <p>Estas verificaciones son snapshots de auditor&iacute;a creados desde el dashboard. Comparan lo recibido en n&oacute;mina contra lo esperado por los registros cargados.</p>
+  {% if export_query %}<p><a href="{% url 'dashboard-verifications-export' %}?{{ export_query }}">Exportar auditor&iacute;a CSV</a></p>{% endif %}
+  {% if verifications %}
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Periodo</th>
+          <th>Estado</th>
+          <th>Recibido</th>
+          <th>Esperado</th>
+          <th>Diferencia</th>
+          <th>Extras</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for verification in verifications %}
+        <tr>
+          <td>{{ verification.created_at|date:"d/m/Y H:i" }}</td>
+          <td>{{ verification.periodo_inicio|date:"d/m" }}&ndash;{{ verification.periodo_fin|date:"d/m/Y" }}</td>
+          <td>{{ verification.estado|default:"registrada" }}</td>
+          <td>
+            {% if verification.receipt_payload %}
+              Simples {{ verification.receipt_payload.simples }} &middot; Agrupados {{ verification.receipt_payload.agrupados }} &middot; Bruto {{ verification.receipt_payload.bruto }} &euro;
+            {% else %}
+              Simples {{ verification.simples }} &middot; Agrupados {{ verification.agrupados }} &middot; Bruto {{ verification.bruto }} &euro;
+            {% endif %}
+          </td>
+          <td>
+            {% if verification.expected_payload %}
+              Simples {{ verification.expected_payload.simples }} &middot; Agrupados {{ verification.expected_payload.agrupados }} &middot; Bruto {{ verification.expected_payload.bruto }} &euro;
+            {% else %}
+              No guardado en verificaciones antiguas
+            {% endif %}
+          </td>
+          <td>
+            {% if verification.diff_payload %}
+              Simples {{ verification.diff_payload.simples }} &middot; Agrupados {{ verification.diff_payload.agrupados }} &middot; Bruto {{ verification.diff_payload.bruto }} &euro;
+            {% else %}
+              No calculada
+            {% endif %}
+          </td>
+          <td>Distancia {{ verification.dist_bonus|default:"0" }} &euro; &middot; Propinas {{ verification.propinas }} &euro;</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Sin verificaciones guardadas para este mes. Cre&aacute; una desde <strong>Cargar Datos &rarr; Verificar n&oacute;mina recibida</strong>.</p>
+  {% endif %}
+</article>

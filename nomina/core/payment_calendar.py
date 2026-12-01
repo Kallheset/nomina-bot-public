@@ -1,0 +1,696 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date
+from typing import Literal
+
+
+@dataclass(frozen=True)
+class PaymentEntry:
+    payment_date: date
+    period_start: date
+    period_end: date
+    nomina_start: date | None
+    nomina_end: date | None
+    anticipo_start: date | None
+    anticipo_end: date | None
+
+    @property
+    def payment_type(self) -> Literal["nomina", "anticipo", "mixed"]:
+        if self.nomina_start and self.anticipo_start:
+            return "mixed"
+        if self.nomina_start:
+            return "nomina"
+        return "anticipo"
+
+
+PAYMENT_CALENDAR: list[PaymentEntry] = [
+    PaymentEntry(
+        date(2025, 12, 4),
+        date(2025, 11, 17),
+        date(2025, 11, 30),
+        date(2025, 11, 17),
+        date(2025, 11, 30),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2025, 12, 18),
+        date(2025, 12, 1),
+        date(2025, 12, 14),
+        None,
+        None,
+        date(2025, 12, 1),
+        date(2025, 12, 14),
+    ),
+    PaymentEntry(
+        date(2026, 1, 1),
+        date(2025, 12, 15),
+        date(2025, 12, 28),
+        None,
+        None,
+        date(2025, 12, 15),
+        date(2025, 12, 28),
+    ),
+    PaymentEntry(
+        date(2026, 1, 8),
+        date(2025, 12, 29),
+        date(2025, 12, 31),
+        date(2025, 12, 29),
+        date(2025, 12, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2026, 1, 15),
+        date(2026, 1, 1),
+        date(2026, 1, 11),
+        None,
+        None,
+        date(2026, 1, 1),
+        date(2026, 1, 11),
+    ),
+    PaymentEntry(
+        date(2026, 1, 29),
+        date(2026, 1, 12),
+        date(2026, 1, 25),
+        None,
+        None,
+        date(2026, 1, 12),
+        date(2026, 1, 25),
+    ),
+    PaymentEntry(
+        date(2026, 2, 5),
+        date(2026, 1, 26),
+        date(2026, 1, 31),
+        date(2026, 1, 26),
+        date(2026, 1, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2026, 2, 12),
+        date(2026, 2, 1),
+        date(2026, 2, 8),
+        None,
+        None,
+        date(2026, 2, 1),
+        date(2026, 2, 8),
+    ),
+    PaymentEntry(
+        date(2026, 2, 26),
+        date(2026, 2, 9),
+        date(2026, 2, 22),
+        None,
+        None,
+        date(2026, 2, 9),
+        date(2026, 2, 22),
+    ),
+    PaymentEntry(
+        date(2026, 3, 5),
+        date(2026, 2, 23),
+        date(2026, 2, 28),
+        date(2026, 2, 23),
+        date(2026, 2, 28),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2026, 3, 12),
+        date(2026, 3, 1),
+        date(2026, 3, 8),
+        None,
+        None,
+        date(2026, 3, 1),
+        date(2026, 3, 8),
+    ),
+    PaymentEntry(
+        date(2026, 3, 26),
+        date(2026, 3, 9),
+        date(2026, 3, 22),
+        None,
+        None,
+        date(2026, 3, 9),
+        date(2026, 3, 22),
+    ),
+    PaymentEntry(
+        date(2026, 4, 9),
+        date(2026, 3, 23),
+        date(2026, 4, 5),
+        date(2026, 3, 23),
+        date(2026, 3, 31),
+        date(2026, 4, 1),
+        date(2026, 4, 5),
+    ),
+    PaymentEntry(
+        date(2026, 4, 23),
+        date(2026, 4, 6),
+        date(2026, 4, 19),
+        None,
+        None,
+        date(2026, 4, 6),
+        date(2026, 4, 19),
+    ),
+    PaymentEntry(
+        date(2026, 5, 7),
+        date(2026, 4, 20),
+        date(2026, 5, 3),
+        date(2026, 4, 20),
+        date(2026, 4, 30),
+        date(2026, 5, 1),
+        date(2026, 5, 3),
+    ),
+    PaymentEntry(
+        date(2026, 5, 21),
+        date(2026, 5, 4),
+        date(2026, 5, 17),
+        None,
+        None,
+        date(2026, 5, 4),
+        date(2026, 5, 17),
+    ),
+    PaymentEntry(
+        date(2026, 6, 4),
+        date(2026, 5, 18),
+        date(2026, 5, 31),
+        date(2026, 5, 18),
+        date(2026, 5, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2026, 6, 18),
+        date(2026, 6, 1),
+        date(2026, 6, 14),
+        None,
+        None,
+        date(2026, 6, 1),
+        date(2026, 6, 14),
+    ),
+    PaymentEntry(
+        date(2026, 7, 2),
+        date(2026, 6, 15),
+        date(2026, 6, 28),
+        None,
+        None,
+        date(2026, 6, 15),
+        date(2026, 6, 28),
+    ),
+    PaymentEntry(
+        date(2026, 7, 9),
+        date(2026, 6, 29),
+        date(2026, 6, 30),
+        date(2026, 6, 29),
+        date(2026, 6, 30),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2026, 7, 16),
+        date(2026, 7, 1),
+        date(2026, 7, 12),
+        None,
+        None,
+        date(2026, 7, 1),
+        date(2026, 7, 12),
+    ),
+    PaymentEntry(
+        date(2026, 7, 30),
+        date(2026, 7, 13),
+        date(2026, 7, 26),
+        None,
+        None,
+        date(2026, 7, 13),
+        date(2026, 7, 26),
+    ),
+    PaymentEntry(
+        date(2026, 8, 6),
+        date(2026, 7, 27),
+        date(2026, 7, 31),
+        date(2026, 7, 27),
+        date(2026, 7, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2026, 8, 13),
+        date(2026, 8, 1),
+        date(2026, 8, 9),
+        None,
+        None,
+        date(2026, 8, 1),
+        date(2026, 8, 9),
+    ),
+    PaymentEntry(
+        date(2026, 8, 27),
+        date(2026, 8, 10),
+        date(2026, 8, 23),
+        None,
+        None,
+        date(2026, 8, 10),
+        date(2026, 8, 23),
+    ),
+    PaymentEntry(
+        date(2026, 9, 10),
+        date(2026, 8, 24),
+        date(2026, 9, 6),
+        date(2026, 8, 24),
+        date(2026, 8, 31),
+        date(2026, 9, 1),
+        date(2026, 9, 6),
+    ),
+    PaymentEntry(
+        date(2026, 9, 24),
+        date(2026, 9, 7),
+        date(2026, 9, 20),
+        None,
+        None,
+        date(2026, 9, 7),
+        date(2026, 9, 20),
+    ),
+    PaymentEntry(
+        date(2026, 10, 8),
+        date(2026, 9, 21),
+        date(2026, 10, 4),
+        date(2026, 9, 21),
+        date(2026, 9, 30),
+        date(2026, 10, 1),
+        date(2026, 10, 4),
+    ),
+    PaymentEntry(
+        date(2026, 10, 22),
+        date(2026, 10, 5),
+        date(2026, 10, 18),
+        None,
+        None,
+        date(2026, 10, 5),
+        date(2026, 10, 18),
+    ),
+    PaymentEntry(
+        date(2026, 11, 5),
+        date(2026, 10, 19),
+        date(2026, 11, 1),
+        date(2026, 10, 19),
+        date(2026, 10, 31),
+        date(2026, 11, 1),
+        date(2026, 11, 1),
+    ),
+    PaymentEntry(
+        date(2026, 11, 19),
+        date(2026, 11, 2),
+        date(2026, 11, 15),
+        None,
+        None,
+        date(2026, 11, 2),
+        date(2026, 11, 15),
+    ),
+    # Official FLiiTS calendar: no anticipo on 3 Dec; the November nomina paid on
+    # 10 Dec covers the rest of the month.
+    PaymentEntry(
+        date(2026, 12, 10),
+        date(2026, 11, 16),
+        date(2026, 11, 30),
+        date(2026, 11, 16),
+        date(2026, 11, 30),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2026, 12, 17),
+        date(2026, 12, 1),
+        date(2026, 12, 13),
+        None,
+        None,
+        date(2026, 12, 1),
+        date(2026, 12, 13),
+    ),
+    PaymentEntry(
+        date(2026, 12, 31),
+        date(2026, 12, 14),
+        date(2026, 12, 27),
+        None,
+        None,
+        date(2026, 12, 14),
+        date(2026, 12, 27),
+    ),
+    # 2027, from the official FLiiTS table. Nomina payments listed as "entre el 2
+    # y el 6" use the 6th; the April nomina and the 1-2 May anticipo share 6 May.
+    PaymentEntry(
+        date(2027, 1, 7),
+        date(2026, 12, 28),
+        date(2026, 12, 31),
+        date(2026, 12, 28),
+        date(2026, 12, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 1, 14),
+        date(2027, 1, 1),
+        date(2027, 1, 10),
+        None,
+        None,
+        date(2027, 1, 1),
+        date(2027, 1, 10),
+    ),
+    PaymentEntry(
+        date(2027, 1, 28),
+        date(2027, 1, 11),
+        date(2027, 1, 24),
+        None,
+        None,
+        date(2027, 1, 11),
+        date(2027, 1, 24),
+    ),
+    PaymentEntry(
+        date(2027, 2, 6),
+        date(2027, 1, 25),
+        date(2027, 1, 31),
+        date(2027, 1, 25),
+        date(2027, 1, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 2, 11),
+        date(2027, 2, 1),
+        date(2027, 2, 7),
+        None,
+        None,
+        date(2027, 2, 1),
+        date(2027, 2, 7),
+    ),
+    PaymentEntry(
+        date(2027, 2, 25),
+        date(2027, 2, 8),
+        date(2027, 2, 21),
+        None,
+        None,
+        date(2027, 2, 8),
+        date(2027, 2, 21),
+    ),
+    PaymentEntry(
+        date(2027, 3, 6),
+        date(2027, 2, 22),
+        date(2027, 2, 28),
+        date(2027, 2, 22),
+        date(2027, 2, 28),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 3, 11),
+        date(2027, 3, 1),
+        date(2027, 3, 7),
+        None,
+        None,
+        date(2027, 3, 1),
+        date(2027, 3, 7),
+    ),
+    PaymentEntry(
+        date(2027, 3, 25),
+        date(2027, 3, 8),
+        date(2027, 3, 21),
+        None,
+        None,
+        date(2027, 3, 8),
+        date(2027, 3, 21),
+    ),
+    PaymentEntry(
+        date(2027, 4, 6),
+        date(2027, 3, 22),
+        date(2027, 3, 31),
+        date(2027, 3, 22),
+        date(2027, 3, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 4, 8),
+        date(2027, 4, 1),
+        date(2027, 4, 4),
+        None,
+        None,
+        date(2027, 4, 1),
+        date(2027, 4, 4),
+    ),
+    PaymentEntry(
+        date(2027, 4, 22),
+        date(2027, 4, 5),
+        date(2027, 4, 18),
+        None,
+        None,
+        date(2027, 4, 5),
+        date(2027, 4, 18),
+    ),
+    PaymentEntry(
+        date(2027, 5, 6),
+        date(2027, 4, 19),
+        date(2027, 5, 2),
+        date(2027, 4, 19),
+        date(2027, 4, 30),
+        date(2027, 5, 1),
+        date(2027, 5, 2),
+    ),
+    PaymentEntry(
+        date(2027, 5, 20),
+        date(2027, 5, 3),
+        date(2027, 5, 16),
+        None,
+        None,
+        date(2027, 5, 3),
+        date(2027, 5, 16),
+    ),
+    PaymentEntry(
+        date(2027, 6, 6),
+        date(2027, 5, 17),
+        date(2027, 5, 31),
+        date(2027, 5, 17),
+        date(2027, 5, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 6, 17),
+        date(2027, 6, 1),
+        date(2027, 6, 13),
+        None,
+        None,
+        date(2027, 6, 1),
+        date(2027, 6, 13),
+    ),
+    PaymentEntry(
+        date(2027, 7, 1),
+        date(2027, 6, 14),
+        date(2027, 6, 27),
+        None,
+        None,
+        date(2027, 6, 14),
+        date(2027, 6, 27),
+    ),
+    PaymentEntry(
+        date(2027, 7, 6),
+        date(2027, 6, 28),
+        date(2027, 6, 30),
+        date(2027, 6, 28),
+        date(2027, 6, 30),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 7, 15),
+        date(2027, 7, 1),
+        date(2027, 7, 11),
+        None,
+        None,
+        date(2027, 7, 1),
+        date(2027, 7, 11),
+    ),
+    PaymentEntry(
+        date(2027, 7, 29),
+        date(2027, 7, 12),
+        date(2027, 7, 25),
+        None,
+        None,
+        date(2027, 7, 12),
+        date(2027, 7, 25),
+    ),
+    PaymentEntry(
+        date(2027, 8, 6),
+        date(2027, 7, 26),
+        date(2027, 7, 31),
+        date(2027, 7, 26),
+        date(2027, 7, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 8, 12),
+        date(2027, 8, 1),
+        date(2027, 8, 8),
+        None,
+        None,
+        date(2027, 8, 1),
+        date(2027, 8, 8),
+    ),
+    PaymentEntry(
+        date(2027, 8, 26),
+        date(2027, 8, 9),
+        date(2027, 8, 22),
+        None,
+        None,
+        date(2027, 8, 9),
+        date(2027, 8, 22),
+    ),
+    PaymentEntry(
+        date(2027, 9, 6),
+        date(2027, 8, 23),
+        date(2027, 8, 31),
+        date(2027, 8, 23),
+        date(2027, 8, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 9, 9),
+        date(2027, 9, 1),
+        date(2027, 9, 5),
+        None,
+        None,
+        date(2027, 9, 1),
+        date(2027, 9, 5),
+    ),
+    PaymentEntry(
+        date(2027, 9, 23),
+        date(2027, 9, 6),
+        date(2027, 9, 19),
+        None,
+        None,
+        date(2027, 9, 6),
+        date(2027, 9, 19),
+    ),
+    PaymentEntry(
+        date(2027, 10, 6),
+        date(2027, 9, 20),
+        date(2027, 9, 30),
+        date(2027, 9, 20),
+        date(2027, 9, 30),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 10, 7),
+        date(2027, 10, 1),
+        date(2027, 10, 3),
+        None,
+        None,
+        date(2027, 10, 1),
+        date(2027, 10, 3),
+    ),
+    PaymentEntry(
+        date(2027, 10, 21),
+        date(2027, 10, 4),
+        date(2027, 10, 17),
+        None,
+        None,
+        date(2027, 10, 4),
+        date(2027, 10, 17),
+    ),
+    PaymentEntry(
+        date(2027, 11, 6),
+        date(2027, 10, 18),
+        date(2027, 10, 31),
+        date(2027, 10, 18),
+        date(2027, 10, 31),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 11, 18),
+        date(2027, 11, 1),
+        date(2027, 11, 14),
+        None,
+        None,
+        date(2027, 11, 1),
+        date(2027, 11, 14),
+    ),
+    PaymentEntry(
+        date(2027, 12, 7),
+        date(2027, 11, 15),
+        date(2027, 11, 30),
+        date(2027, 11, 15),
+        date(2027, 11, 30),
+        None,
+        None,
+    ),
+    PaymentEntry(
+        date(2027, 12, 16),
+        date(2027, 12, 1),
+        date(2027, 12, 12),
+        None,
+        None,
+        date(2027, 12, 1),
+        date(2027, 12, 12),
+    ),
+    PaymentEntry(
+        date(2027, 12, 30),
+        date(2027, 12, 13),
+        date(2027, 12, 26),
+        None,
+        None,
+        date(2027, 12, 13),
+        date(2027, 12, 26),
+    ),
+    PaymentEntry(
+        date(2028, 1, 6),
+        date(2027, 12, 27),
+        date(2027, 12, 31),
+        date(2027, 12, 27),
+        date(2027, 12, 31),
+        None,
+        None,
+    ),
+]
+
+
+def get_current_entry(today: date | None = None) -> PaymentEntry | None:
+    today = today or date.today()
+    return next(
+        (
+            entry
+            for entry in PAYMENT_CALENDAR
+            if entry.period_start <= today <= entry.period_end
+        ),
+        None,
+    )
+
+
+def get_next_payment(today: date | None = None) -> PaymentEntry | None:
+    today = today or date.today()
+    return next(
+        (entry for entry in PAYMENT_CALENDAR if entry.payment_date >= today), None
+    )
+
+
+def get_next_anticipo(today: date | None = None) -> PaymentEntry | None:
+    today = today or date.today()
+    return next(
+        (
+            entry
+            for entry in PAYMENT_CALENDAR
+            if entry.payment_date >= today and entry.anticipo_start
+        ),
+        None,
+    )
+
+
+def get_next_nomina(today: date | None = None) -> PaymentEntry | None:
+    today = today or date.today()
+    return next(
+        (
+            entry
+            for entry in PAYMENT_CALENDAR
+            if entry.payment_date >= today and entry.nomina_start
+        ),
+        None,
+    )

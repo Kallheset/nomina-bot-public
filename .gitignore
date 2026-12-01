@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtualenv
+.venv/
+venv/
+env/
+ENV/
+
+# Environment
+.env
+*.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+desktop.ini
+Thumbs.db
+
+# Docker
+*.log
+
+# Alembic
+alembic/versions/*.pyc
+
+# Tests
+.pytest_cache/
+.coverage
+
+# Agent-local artifacts
+.atl/
+.tmp/
+*.sqlite3
+inspect_*.py
+ 
+ o p e n s p e c /  
+
+# Backups
+backups/
+.codegraph/

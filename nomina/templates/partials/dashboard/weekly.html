@@ -1,0 +1,68 @@
+<article aria-labelledby="weekly-title">
+  <h2 id="weekly-title">Semana {{ weekly.semana_inicio|date:"d/m" }} &ndash; {{ weekly.domingo|date:"d/m/Y" }}</h2>
+  <p>No es el importe que vas a cobrar: esta vista muestra generaci&oacute;n semanal referencial.</p>
+  <dl>
+    <dt>D&iacute;as cargados</dt><dd>{{ weekly.dias_cargados }}/{{ weekly.dias_transcurridos }}</dd>
+    <dt>Pedidos entregados</dt><dd>{{ weekly.total_pedidos }}</dd>
+    <dt>Pedidos efectivos para reto</dt>
+    <dd>
+      {{ weekly.pedidos_reto }}
+      {% if weekly.pedidos_reto != weekly.total_pedidos %}
+        <small>Incluye ponderaci&oacute;n de distancia acumulada.</small>
+      {% endif %}
+    </dd>
+    <dt>Distancia acumulada pagada</dt><dd>{{ weekly.dist_bonus }} &euro;</dd>
+    <dt>Propinas</dt><dd>{{ weekly.propinas }} &euro;</dd>
+    <dt>Reto semanal</dt><dd>{{ weekly.reto_semanal }} &euro;</dd>
+    <dt>Total bruto con reto</dt><dd>{{ weekly.total_earnings }} &euro;</dd>
+    <dt>Retenciones estimadas</dt><dd>-{{ weekly.retenciones }} &euro;</dd>
+    <dt>Neto estimado semana</dt><dd>{{ weekly.neto }} &euro; <small>(referencial, no cobro)</small></dd>
+  </dl>
+  {% if weekly.records %}
+    <p>
+      <strong>Lectura de distancia:</strong>
+      FLiiTS informa distancia como acumulado semanal. El dashboard usa el &uacute;ltimo acumulado cargado,
+      no la suma diaria, para evitar duplicar pagos.
+    </p>
+  {% endif %}
+  {% include "partials/dashboard/_weekly_progress_bar.html" %}
+  {% if weekly.records %}
+    <h3>Registros diarios</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>D&iacute;a</th>
+          <th>Pedidos</th>
+          <th>Distancia acumulada</th>
+          <th>Pago distancia</th>
+          <th>Propinas</th>
+          {% if is_dashboard_admin %}<th>Acciones</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for record in weekly.records %}
+          <tr>
+            <td>{{ record.fecha|date:"d/m" }}</td>
+            <td>{{ record.total_pedidos }}</td>
+            <td>T1 {{ record.dist_t1 }} &middot; T2 {{ record.dist_t2 }} &middot; T3 {{ record.dist_t3 }}{% if record.is_distance_used %} <small>&uacute;ltimo acumulado usado</small>{% endif %}</td>
+            <td>{{ record.dist_bonus }} &euro;</td>
+            <td>{{ record.propinas }} &euro;</td>
+            {% if is_dashboard_admin %}
+              <td>
+                <button
+                  type="button"
+                  hx-post="{% url 'dashboard-delete-daily-record' user_id=selected_user_id fecha=record.fecha|date:'Y-m-d' %}"
+                  hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+                  hx-confirm="¿Eliminar este registro diario?"
+                  hx-target="#dashboard-content"
+                  hx-swap="innerHTML"
+                  hx-indicator="#dashboard-loading"
+                >Eliminar</button>
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+</article>

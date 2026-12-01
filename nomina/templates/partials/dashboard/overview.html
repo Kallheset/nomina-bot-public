@@ -1,0 +1,29 @@
+<article aria-labelledby="overview-title" class="dashboard-card dashboard-card--overview">
+  <div class="section-heading">
+    <div>
+      <p class="section-kicker">Lectura ejecutiva</p>
+      <h2 id="overview-title">Resumen rápido</h2>
+    </div>
+    <span class="section-chip">Bruto ≠ cobro</span>
+  </div>
+  <p class="section-description">Separá generación de cobro: el bruto muestra lo producido este mes; el próximo cobro muestra el periodo anterior pendiente según calendario real.</p>
+  <div aria-label="Métricas principales" class="metric-grid">
+    {% for metric in overview.metrics %}
+      <section aria-label="{{ metric.label }}" class="metric-card">
+        <h3>{{ metric.label }}</h3>
+        <strong>{{ metric.value }}</strong>
+        <p>{{ metric.detail }}</p>
+      </section>
+    {% endfor %}
+  </div>
+  {% if overview.alerts %}
+    <section aria-label="Alertas del resumen" class="dashboard-alert">
+      <h3>Pendiente o raro</h3>
+      <div class="space-y-2">
+        {% for alert in overview.alerts %}
+          <p role="status"><strong>{{ alert.title }}:</strong> {{ alert.detail }}</p>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</article>

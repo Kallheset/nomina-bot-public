@@ -1,0 +1,39 @@
+{% if weekly_progress %}
+  <section aria-labelledby="weekly-progress-title" class="rounded-2xl border border-slate-800 bg-slate-900/50 p-4">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h3 id="weekly-progress-title" class="text-lg font-semibold text-slate-100">Progreso reto semanal</h3>
+        <p class="text-sm text-slate-300">{{ weekly_progress.current }} / {{ weekly_progress.target }} pedidos</p>
+        <p class="text-xs text-slate-400">
+          {{ weekly_progress.base_orders }} pedidos base
+          {% if weekly_progress.distance_orders %}+ {{ weekly_progress.distance_orders }} pedidos de distancia{% endif %}
+        </p>
+      </div>
+      <p class="text-sm font-semibold text-cyan-300">{{ weekly_progress.percent }}%</p>
+    </div>
+
+    <div
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="{{ weekly_progress.percent }}"
+      aria-label="Progreso del reto semanal"
+      class="mt-3 h-3 overflow-hidden rounded-full bg-slate-800"
+    >
+      <div class="h-full rounded-full bg-cyan-400" style="width: {{ weekly_progress.percent }}%"></div>
+    </div>
+
+    {% if weekly_progress.tiers %}
+      <ul class="mt-3 grid gap-2 text-sm text-slate-300 sm:grid-cols-3">
+        {% for tier in weekly_progress.tiers %}
+          <li class="rounded-xl bg-slate-950/60 p-3">
+            <span class="font-semibold text-slate-100">{{ tier.objetivo }} pedidos</span>
+            <span class="block">{{ tier.premio }} €</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="mt-3 text-sm text-amber-200">Sin objetivos para esta semana. Configurá objetivos semanales para activar el progreso.</p>
+    {% endif %}
+  </section>
+{% endif %}

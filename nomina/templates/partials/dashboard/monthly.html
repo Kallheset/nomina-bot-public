@@ -1,0 +1,27 @@
+<article aria-labelledby="monthly-title">
+  <h2 id="monthly-title">Mes {{ monthly.mes_inicio|date:"m/Y" }}</h2>
+  {% if export_query %}<p><a href="{% url 'dashboard-monthly-export' year month user_id %}">Exportar CSV</a></p>{% endif %}
+  {% if monthly.empty %}
+    <p>Sin registros en este mes.</p>
+  {% else %}
+    <dl>
+      <dt>D&iacute;as trabajados</dt><dd>{{ monthly.dias_trabajados }}</dd>
+      <dt>Pedidos simples</dt><dd>{{ monthly.simples }} pedidos</dd>
+      <dt>Pedidos agrupados</dt><dd>{{ monthly.agrupados }} pedidos</dd>
+      <dt>Dist. bonus</dt><dd>{{ monthly.dist }} &euro;</dd>
+      <dt>Reto semanal</dt><dd>{{ monthly.reto_semanal }} &euro;</dd>
+      <dt>Reto repartidor del mes</dt><dd>{{ monthly.reto_mes }} &euro;</dd>
+      <dt>Veh&iacute;culo propio</dt><dd>{{ monthly.vehiculo }} &euro;</dd>
+      <dt>Propinas</dt><dd>{{ monthly.propinas }} &euro;</dd>
+      <dt>Ajuste m&iacute;nimo garantizado</dt><dd>{{ monthly.ajuste }} &euro;</dd>
+      <dt>Bruto total</dt><dd>{{ monthly.bruto_total }} &euro;</dd>
+      <dt>Anticipos ya pagados</dt><dd>-{{ monthly.anticipos }} &euro;</dd>
+      <dt>Retenciones</dt><dd>-{{ monthly.retenciones }} &euro;</dd>
+      <dt>Neto estimado</dt><dd>{{ monthly.neto }} &euro;</dd>
+    </dl>
+    {% if monthly.weeks %}
+      <h3>Desglose semanal</h3>
+      <ul>{% for week in monthly.weeks %}<li>{{ week.semana|date:"d/m" }} &mdash; {{ week.pedidos_reto }} pedidos &mdash; {{ week.estado }}</li>{% endfor %}</ul>
+    {% endif %}
+  {% endif %}
+</article>

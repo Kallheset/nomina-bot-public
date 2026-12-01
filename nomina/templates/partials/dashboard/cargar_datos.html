@@ -1,0 +1,212 @@
+<article aria-labelledby="cargar-datos-title">
+  <h2 id="cargar-datos-title">Cargar Datos</h2>
+  <p>Primero carg&aacute; lo diario. Abr&iacute; las operaciones puntuales solo cuando las necesites.</p>
+  {% if weekly %}
+    {% include "partials/dashboard/_weekly_progress_bar.html" %}
+  {% endif %}
+  <div class="data-entry-stack">
+    <details class="data-entry-panel" open>
+      <summary>
+        <span>Registro diario</span>
+        <small>Pedidos, agrupados, distancia y propinas del d&iacute;a.</small>
+      </summary>
+      <form
+        method="post"
+        hx-post="{% url 'dashboard-cargar-datos-partial' %}"
+        hx-target="#dashboard-content"
+        hx-swap="innerHTML"
+        class="space-y-4"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="daily_record">
+        {{ daily_form.non_field_errors }}
+        {% for field in daily_form %}
+          <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-400">
+          Guardar registro diario
+        </button>
+      </form>
+    </details>
+
+    <details class="data-entry-panel">
+      <summary>
+        <span>Reto de la semana</span>
+        <small>Confirm&aacute; si el bonus semanal fue logrado.</small>
+      </summary>
+      <form
+        method="post"
+        hx-post="{% url 'dashboard-cargar-datos-partial' %}"
+        hx-target="#dashboard-content"
+        hx-swap="innerHTML"
+        class="space-y-4"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="weekly_bonus">
+        {{ weekly_bonus_form.non_field_errors }}
+        {% for field in weekly_bonus_form %}
+          <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-400">
+          Guardar reto semanal
+        </button>
+      </form>
+    </details>
+
+    <details class="data-entry-panel">
+      <summary>
+        <span>Objetivos semanales</span>
+        <small>Configuraci&oacute;n de tiers del reto.</small>
+      </summary>
+      <form
+        method="post"
+        hx-post="{% url 'dashboard-cargar-datos-partial' %}"
+        hx-target="#dashboard-content"
+        hx-swap="innerHTML"
+        class="space-y-4"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="weekly_target">
+        {{ weekly_target_form.non_field_errors }}
+        {% for field in weekly_target_form %}
+          <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-400">
+          Guardar objetivos semanales
+        </button>
+      </form>
+    </details>
+
+    <details class="data-entry-panel">
+      <summary>
+        <span>Anticipo/cobro</span>
+        <small>Registro de pagos recibidos.</small>
+      </summary>
+      <form
+        method="post"
+        hx-post="{% url 'dashboard-cargar-datos-partial' %}"
+        hx-target="#dashboard-content"
+        hx-swap="innerHTML"
+        class="space-y-4"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="anticipo">
+        {{ anticipo_form.non_field_errors }}
+        {% for field in anticipo_form %}
+          <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-400">
+          Guardar anticipo/cobro
+        </button>
+      </form>
+    </details>
+
+    <details class="data-entry-panel">
+      <summary>
+        <span>Verificar n&oacute;mina recibida</span>
+        <small>Compar&aacute; recibo contra lo esperado.</small>
+      </summary>
+      <form
+        method="post"
+        hx-post="{% url 'dashboard-cargar-datos-partial' %}"
+        hx-target="#dashboard-content"
+        hx-swap="innerHTML"
+        class="space-y-4"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="nomina_verification">
+        {{ nomina_verification_form.non_field_errors }}
+        {% for field in nomina_verification_form %}
+          <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-400">
+          Guardar verificaci&oacute;n
+        </button>
+      </form>
+    </details>
+
+    <details class="data-entry-panel">
+      <summary>
+        <span>Cerrar periodo revisado</span>
+        <small>Bloquea ediciones accidentales.</small>
+      </summary>
+      <p>Usalo solo cuando el periodo ya fue revisado o pagado.</p>
+      <form
+        method="post"
+        hx-post="{% url 'dashboard-cargar-datos-partial' %}"
+        hx-target="#dashboard-content"
+        hx-swap="innerHTML"
+        class="space-y-4"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="period_close">
+        {{ period_close_form.non_field_errors }}
+        {% for field in period_close_form %}
+          <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-400">
+          Cerrar periodo
+        </button>
+      </form>
+    </details>
+
+    <details class="data-entry-panel">
+      <summary>
+        <span>Ranking mensual</span>
+        <small>Premio o puesto mensual.</small>
+      </summary>
+      <form
+        method="post"
+        hx-post="{% url 'dashboard-cargar-datos-partial' %}"
+        hx-target="#dashboard-content"
+        hx-swap="innerHTML"
+        class="space-y-4"
+      >
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="monthly_ranking">
+        {{ monthly_ranking_form.non_field_errors }}
+        {% for field in monthly_ranking_form %}
+          <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<p>{{ field.help_text }}</p>{% endif %}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+        <button type="submit" class="rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-400">
+          Guardar ranking mensual
+        </button>
+      </form>
+    </details>
+  </div>
+</article>

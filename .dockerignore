@@ -1,0 +1,17 @@
+.git
+.gitignore
+.dockerignore
+.env
+*.env
+.atl
+.mypy_cache
+.pytest_cache
+.ruff_cache
+.tmp
+.coverage
+db.sqlite3
+pgdata
+__pycache__
+*.pyc
+openspec/
+tests/

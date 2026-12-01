@@ -1,0 +1,10 @@
+# Keep repository text files stable across Windows/macOS/Linux.
+* text=auto
+
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+Dockerfile text eol=lf
+*.html text eol=lf
+.gitattributes text eol=lf

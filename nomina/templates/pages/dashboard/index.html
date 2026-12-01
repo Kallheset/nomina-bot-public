@@ -1,0 +1,20 @@
+{% extends "pages/dashboard/base_dashboard.html" %}
+
+{% block dashboard_controls %}
+  {% include "partials/dashboard/controls.html" with oob=False %}
+{% endblock %}
+
+{% block dashboard_content %}
+  {% if users %}
+    {% if initial_partial_template %}
+      {% include initial_partial_template %}
+    {% else %}
+      <article aria-labelledby="dashboard-placeholder-title">
+        <h2 id="dashboard-placeholder-title">Elegí una sección</h2>
+        <p>Usá el menú lateral para cargar Resumen, Semana, Mes o Cargar Datos.</p>
+      </article>
+    {% endif %}
+  {% else %}
+    <p>Sin datos todavía. Registrá tu primer día con /dia en el bot.</p>
+  {% endif %}
+{% endblock %}

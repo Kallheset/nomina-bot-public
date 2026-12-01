@@ -1,0 +1,8 @@
+{% if oob %}<div id="toast-container" hx-swap-oob="beforeend:#toast-container">{% endif %}
+{% for message in messages %}
+  <div class="toast-message toast-{{ message.tags|default:'info' }}" data-toast role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}" aria-live="{% if 'error' in message.tags %}assertive{% else %}polite{% endif %}">
+    <span class="toast-message__content">{{ message }}</span>
+    <button type="button" class="toast-message__close" data-toast-close aria-label="Dismiss notification">&times;</button>
+  </div>
+{% endfor %}
+{% if oob %}</div>{% endif %}

@@ -1,0 +1,72 @@
+from scripts.verify_local import build_verification_commands
+
+
+def test_build_verification_commands_runs_checks_inside_docker_app():
+    commands = build_verification_commands()
+
+    assert commands == [
+        ["docker", "compose", "ps"],
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "python",
+            "-m",
+            "ruff",
+            "check",
+            ".",
+        ],
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "python",
+            "-m",
+            "ruff",
+            "format",
+            "--check",
+            ".",
+        ],
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "python",
+            "nomina/manage.py",
+            "check",
+            "--settings=nomina.config.settings",
+        ],
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "python",
+            "nomina/manage.py",
+            "makemigrations",
+            "--check",
+            "--dry-run",
+            "--settings=nomina.config.settings",
+        ],
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "app",
+            "python",
+            "-m",
+            "pytest",
+            "--basetemp=/tmp/pytest-nomina",
+            "--cov=nomina",
+            "--cov-report=term-missing",
+            "--cov-fail-under=80",
+        ],
+    ]

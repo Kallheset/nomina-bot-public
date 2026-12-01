@@ -1,0 +1,19 @@
+<article aria-labelledby="period-title">
+  <h2 id="period-title">Periodo de próximo cobro</h2>
+  <dl>
+    <dt>Días cargados</dt><dd>{{ period.dias_cargados }}</dd>
+    <dt>Pedidos</dt><dd>{{ period.bruto_pedidos }} €</dd>
+    <dt>Distancia</dt><dd>{{ period.dist_bonus }} €</dd>
+    <dt>Propinas</dt><dd>{{ period.propinas }} €</dd>
+    <dt>Retos</dt><dd>{{ period.reto }} €{% if period.reto_estimado %} (incluye estimado){% endif %}</dd>
+    <dt>Bruto</dt><dd>{{ period.bruto_total }} €</dd>
+    <dt>Retenciones</dt><dd>-{{ period.retenciones }} €</dd>
+    <dt>Neto estimado del cobro</dt><dd>{{ period.neto }} €</dd>
+  </dl>
+  {% if period.weeks %}
+    <h3>Desglose por semana</h3>
+    <ul>{% for week in period.weeks %}<li>{{ week.semana|date:"d/m" }} — {{ week.pedidos_reto }} pedidos — {{ week.estado }}</li>{% endfor %}</ul>
+  {% else %}
+    <p>Sin registros en este periodo.</p>
+  {% endif %}
+</article>
