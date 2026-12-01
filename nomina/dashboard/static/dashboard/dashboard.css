@@ -358,8 +358,12 @@ article[aria-labelledby="overview-title"] section[aria-label="Alertas del resume
 .block { display: block; }
 .fixed { position: fixed; }
 .left-0 { left: 0; }
+.bottom-4 { bottom: 1rem; }
+.right-4 { right: 1rem; }
 .inset-y-0 { top: 0; bottom: 0; }
 .z-20 { z-index: 20; }
+.z-50 { z-index: 50; }
+.pointer-events-none { pointer-events: none; }
 .w-full { width: 100%; }
 .max-w-6xl { max-width: 72rem; }
 .mx-auto { margin-left: auto; margin-right: auto; }

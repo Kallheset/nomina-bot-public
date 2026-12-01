@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import logging
 from datetime import date
+from urllib.parse import urlencode
 from decimal import Decimal
 
 from django.contrib import messages
@@ -14,6 +15,7 @@ from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.views.decorators.http import require_POST
 from django.shortcuts import render
+from django.urls import reverse
 from django.template.loader import render_to_string
 from nomina.core.audit import log_dashboard_sensitive_action
 from nomina.dashboard import services as dashboard_services
@@ -126,6 +128,13 @@ def _render_partial_with_oob_controls(
             "partials/dashboard/controls.html", controls_context, request=request
         )
         response.write(controls_html)
+        # Push the full state, not just the section, so a reload or a shared
+        # link reopens the same rider and week.
+        push_params = {"section": section}
+        if controls_context["selected_user_id"] is not None:
+            push_params["user_id"] = controls_context["selected_user_id"]
+        push_params["selected_date"] = selected_date.isoformat()
+        response["HX-Push-Url"] = f"{reverse('dashboard')}?{urlencode(push_params)}"
     return response
 
 
