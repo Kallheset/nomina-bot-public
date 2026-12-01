@@ -5,8 +5,10 @@ Sistema de seguimiento y auditoría de nómina para repartidores FLiiTS / Glovo.
 El proyecto es una aplicación **monolítica, cohesiva y robusta basada 100% en Django**. Hemos completado la migración masiva y dejado atrás la etapa experimental híbrida. 
 
 - **Django + HTMX + Tailwind CSS** sirven la UI/dashboard principal.
-- **Django ORM** y Celery manejan la persistencia en PostgreSQL y los background jobs (webhook de Telegram).
+- **Django ORM** y Celery manejan la persistencia en PostgreSQL y los background jobs (webhook de Telegram, sincronización con FLiiTS).
 - Las reglas de negocio operan mediante servicios sincrónicos desacoplados de las vistas.
+- Los datos diarios se cargan con el asistente del bot, desde el dashboard o mandando **capturas de la app FLiiTS** al bot, que las lee con un modelo de visión local.
+- La distancia semanal y los objetivos de reto llegan solos desde los **emails de reporte de FLiiTS** (IMAP).
 
 ## Estado actual
 
@@ -28,7 +30,7 @@ El proyecto es una aplicación **monolítica, cohesiva y robusta basada 100% en 
 | Calidad | Gates actuales: Ruff check, Ruff format check, Django checks/migrations cuando aplican y pytest con cobertura mínima del 80%. |
 | Revisión en 5 minutos | Leer esta sección, revisar `nomina/core/services`, abrir `docs/quality-roadmap.md` y ejecutar `python scripts/verify_local.py` si Docker está disponible. |
 
-Snapshot verificado con `python scripts/verify_local.py`: **506 passed**, **2 skipped** y **91,00% de cobertura**.
+Snapshot verificado con `python -m pytest`: **646 passed** y **92% de cobertura**.
 
 ## Docs principales
 
@@ -40,7 +42,9 @@ Snapshot verificado con `python scripts/verify_local.py`: **506 passed**, **2 sk
 | Capa | Herramientas |
 |------|--------------|
 | Dashboard | Django, HTMX, Tailwind CSS |
-| Bot | python-telegram-bot v22 + Django Webhook |
+| Bot | python-telegram-bot v22: webhook Django + Celery, o polling como servicio `bot` de Docker Compose |
+| Lectura de capturas | LLM local con API compatible con OpenAI (p. ej. LM Studio), validado con Pydantic |
+| Sincronización FLiiTS | IMAP (Gmail) + Celery beat |
 | Background jobs | Celery + Redis |
 | Persistencia | PostgreSQL 15, Django ORM |
 | Observabilidad | structlog + Sentry opcional |
@@ -60,8 +64,10 @@ La aplicación usa `structlog` para emitir logs estructurados y puede enviar err
 
 | Comando | Descripción |
 |---------|-------------|
-| `/dia [fecha] <total> <agrupados> [propinas]` | Registrar el día |
-| `/distanciasem <fecha> <t1> <t2> <t3>` | Guardar el acumulado semanal de distancia |
+| `/start <código>` | Vincular la cuenta de Telegram con el usuario del dashboard |
+| `/cargar` | Cargar un día con el asistente guiado (`/cancelar` para salir) |
+| 📸 Captura de *Métricas* | Mandar una o varias capturas de la app FLiiTS: el bot muestra una vista previa y guarda los días al confirmar |
+| `/distanciasem <fecha> <t1> <t2> <t3>` | Guardar a mano el acumulado semanal de distancia |
 | `/objetivos <p1> <p2> <p3> <m1> <m2> <m3>` | Configurar targets del reto semanal |
 | `/hoy` | Ver lo registrado hoy |
 | `/semana` | Resumen semanal + progreso reto |
@@ -75,16 +81,18 @@ La aplicación usa `structlog` para emitir logs estructurados y puede enviar err
 | `/verificar <simples> <agrupados> <bruto>` | Comparar contra la nómina recibida |
 | `/reto <tier> <importe>` | Registrar reto semanal logrado |
 | `/ranking <puesto>` | Registrar puesto en ranking del mes |
-| `/editar <fecha> <total> <agrupados> [propinas] [t1] [t2] [t3]` | Corregir un día |
+| `/editar <fecha> <total> <agrupados> [propinas]` | Corregir un día |
 | `/borrar <fecha> [confirmar]` | Eliminar un registro diario |
 | `/ayuda` | Lista de comandos |
+
+`/dia` quedó obsoleto: ahora solo indica que se use `/cargar`.
 
 ## Flujo operativo recomendado
 
 ### Cada día trabajado
 
-1. Cargar el día desde el dashboard o con `/dia`.
-2. Si FLiiTS muestra distancia acumulada semanal, cargarla con `/distanciasem` o corregir el registro desde dashboard.
+1. Cargar el día con `/cargar`, desde el dashboard o mandando la captura de *Métricas* de la app FLiiTS.
+2. La distancia semanal llega sola con la sincronización por email. Si falta o hay que corregirla, usar `/distanciasem` o el dashboard.
 3. Revisar la sección Semana para confirmar pedidos entregados, pedidos efectivos para reto, distancia acumulada y propinas.
 
 ### Cada semana
@@ -121,23 +129,39 @@ La app separa dos conceptos: **generado** no siempre significa **pagado**. Seman
 
 ### Distancia semanal
 
-| Tier | Rango | Bonus |
+| Tier | Rango (desde noviembre 2026) | Bonus |
 |------|-------|-------|
-| T1 | 5,5 – 7,5 km | +1,00 € / pedido |
-| T2 | 7,5 – 13,7 km | +2,00 € / pedido |
-| T3 | > 13,7 km | +3,00 € / pedido |
+| T1 | > 7 km | +1,00 € / pedido |
+| T2 | > 9 km | +2,00 € / pedido |
+| T3 | > 14,5 km | +3,00 € / pedido |
+
+Los emails anteriores a noviembre de 2026 usaban otros límites (> 5,5 / > 7,5 / > 13 km); el lector entiende los dos formatos.
 
 FLiiTS informa la distancia como **acumulado semanal**, no como delta diario. Para semana, quincena, mes e historial se usa el **último acumulado registrado de cada semana**. Esto evita doble conteo.
 
 ### Pagos
 
-- Retenciones: **11,48 %** sobre `bruto - vehículo - propinas`.
-- Mínimo garantizado 37h: **1.400,88 €/mes**, proporcional a días trabajados.
-- Pagos FLiiTS bisemanales según el calendario real de `nomina.core.payment_calendar`.
+- Retenciones: **11,50 %** (IRPF 5 % + Seguridad Social 6,50 %) sobre `bruto - vehículo - propinas`.
+- Vehículo ("gastos de locomoción"): **175 €/mes** fijos, solo en meses con días trabajados.
+- Mínimo garantizado 37h: **1.400,88 €/mes**, proporcional a los días trabajados (días con pedidos).
+- Pagos FLiiTS bisemanales según el calendario real de `nomina.core.payment_calendar` (2026 y 2027).
+
+### Cambios de tarifas
+
+Las tarifas y tasas viven en `RATE_SCHEDULE` (`nomina/core/services/constants.py`), cada conjunto con la fecha desde la que rige. Cada cálculo usa las del período que calcula, así que un cambio no reescribe los meses anteriores. Para cambiar una tarifa se agrega una entrada nueva que empiece el día 1 de un mes; nunca se edita una vieja.
 
 ### Dashboard overview
 
 El overview usa estrictamente el calendario de pagos para períodos, anticipos y pagos. Cero fechas mágicas o hardcodeadas.
+
+## Sincronización con FLiiTS
+
+La tarea Celery `nomina.core.sync_fliits_daily_records` lee el buzón IMAP con los emails de reporte de FLiiTS (solo los autenticados del dominio de FLiiTS) y guarda la distancia semanal y los objetivos de reto de los últimos 14 días del usuario `SYNC_USERNAME`. Respeta los períodos cerrados.
+
+- Corre todos los días a las 17:35 (hora de Buenos Aires, la zona de `CELERY_TIMEZONE`) con Celery beat.
+- Desde el dashboard, el botón **Sincronizar FLiiTS** (solo staff) la encola y responde enseguida.
+- El resultado, o el fallo después de agotar los reintentos, llega por Telegram a los administradores.
+- A mano: `docker compose exec app python nomina/manage.py sync_fliits`.
 
 ## Estructura del proyecto
 
@@ -240,7 +264,7 @@ Test layout:
 - `tests/config/` → settings, CI/compose, setup validation.
 - `tests/cleanup/` → legacy-runtime removal contracts.
 
-El umbral actual de cobertura es **80%**. Snapshot reciente con `python scripts/verify_local.py`: **506 passed**, **2 skipped** y **91,00% de cobertura**.
+El umbral actual de cobertura es **80%**. Snapshot reciente con `python -m pytest`: **646 passed** y **92% de cobertura**.
 
 ## CI con GitHub Actions
 
@@ -268,6 +292,12 @@ El reporte de cobertura se publica en el resumen del job de GitHub Actions.
 | `CELERY_BROKER_URL` | Redis broker Celery |
 | `CELERY_RESULT_BACKEND` | Redis backend Celery |
 | `SENTRY_DSN` | DSN opcional para activar captura de errores en Sentry |
+| `TELEGRAM_BOT_USERNAME` | Usuario del bot, para el link de vinculación |
+| `SYNC_USERNAME` | Usuario de Django dueño del buzón de reportes FLiiTS |
+| `IMAP_HOST` / `IMAP_PORT` / `IMAP_USERNAME` / `IMAP_PASSWORD` | Buzón IMAP con los emails de FLiiTS |
+| `IMAP_FLIITS_SENDER_DOMAIN` / `IMAP_TRUSTED_AUTHSERV_ID` | Remitente aceptado y servidor que autentica el email |
+| `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL` | LLM local para Smart Paste |
+| `LLM_VISION_MODEL` / `LLM_VISION_MAX_SIDE` / `LLM_TIMEOUT_SECONDS` | Modelo de visión para leer capturas |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Configuración Docker PostgreSQL |
 | `USE_POSTGRES_TESTS` | Booleano para forzar el uso de PostgreSQL en los tests |
 | `TEST_DATABASE_URL` | URL de conexión de la base de datos de pruebas (debe empezar con `test_`) |

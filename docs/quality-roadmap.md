@@ -10,7 +10,6 @@ This roadmap defines the quality work required before adding more product featur
 | Test command | `python -m pytest -v` |
 | CI | GitHub Actions runs pytest with deterministic Django test settings. |
 | Branch state | Must be checked before each delivery; do not push while behind remote without syncing first. |
-| OpenSpec | `django-final-migration` is recorded; obsolete FastAPI context was removed. |
 
 ## Review order
 
@@ -28,7 +27,6 @@ Goal: make sure we are working from a clean, reviewable base.
 ### Tasks
 
 - [x] Resolve local branch drift against `origin/master`.
-- [x] Decide whether `openspec/specs/dashboard-weekly-progress/spec.md` is active backlog or should be removed. Kept as active backlog.
 - [x] Ensure `git status --short` is clean except intentional work in progress.
 - [x] Re-run the full test suite after sync.
 
