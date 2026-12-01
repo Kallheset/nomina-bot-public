@@ -169,8 +169,8 @@ _celery_settings = celery_settings_from_env(env.ENVIRON)
 CELERY_BROKER_URL = _celery_settings["broker_url"]
 CELERY_RESULT_BACKEND = _celery_settings["result_backend"]
 CELERY_TASK_DEFAULT_DELIVERY_MODE = "persistent"
-# Beat schedules were written for this zone; keep them when TIME_ZONE changes.
-CELERY_TIMEZONE = "America/Argentina/Buenos_Aires"
+# Beat schedules (17:35 sync, Monday 10:00 reports) follow the rider's clock.
+CELERY_TIMEZONE = TIME_ZONE
 
 LLM_PARSER_ENABLED = env.bool("LLM_PARSER_ENABLED", default=True)
 LLM_BASE_URL = env("LLM_BASE_URL", default="http://ollama:11434/v1")

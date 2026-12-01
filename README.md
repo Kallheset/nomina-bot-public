@@ -158,7 +158,7 @@ El overview usa estrictamente el calendario de pagos para períodos, anticipos y
 
 La tarea Celery `nomina.core.sync_fliits_daily_records` lee el buzón IMAP con los emails de reporte de FLiiTS (solo los autenticados del dominio de FLiiTS) y guarda la distancia semanal y los objetivos de reto de los últimos 14 días del usuario `SYNC_USERNAME`. Respeta los períodos cerrados.
 
-- Corre todos los días a las 17:35 (hora de Buenos Aires, la zona de `CELERY_TIMEZONE`) con Celery beat.
+- Corre todos los días a las 17:35 hora de España (`CELERY_TIMEZONE = TIME_ZONE`, `Europe/Madrid`) con Celery beat.
 - Desde el dashboard, el botón **Sincronizar FLiiTS** (solo staff) la encola y responde enseguida.
 - El resultado, o el fallo después de agotar los reintentos, llega por Telegram a los administradores.
 - A mano: `docker compose exec app python nomina/manage.py sync_fliits`.

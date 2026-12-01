@@ -216,7 +216,9 @@ def test_notification_failure_does_not_prevent_the_next_administrator():
     )
 
 
-def test_beat_schedules_keep_their_original_time_zone():
+def test_beat_schedules_run_on_spain_time():
     from nomina.config.celery import app
 
-    assert str(app.timezone) == "America/Argentina/Buenos_Aires"
+    # 17:35 sync and Monday 10:00 reports follow the rider's clock in Spain,
+    # including the summer time change.
+    assert str(app.timezone) == "Europe/Madrid"

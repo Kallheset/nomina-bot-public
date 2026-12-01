@@ -30,8 +30,8 @@ def test_django_settings_runtime_contract_matches_migration_design():
 
     # The rider works in Spain: "today" (screenshots, /hoy) must be Spain's day.
     assert settings.TIME_ZONE == "Europe/Madrid"
-    # Beat schedules (17:35 sync, Monday 10:00 reports) keep their original clock.
-    assert settings.CELERY_TIMEZONE == "America/Argentina/Buenos_Aires"
+    # Beat schedules (17:35 sync, Monday 10:00 reports) run on Spain's clock too.
+    assert settings.CELERY_TIMEZONE == "Europe/Madrid"
     assert settings.LANGUAGE_CODE == "es-ar"
     assert settings.ROOT_URLCONF == "nomina.config.urls"
     assert settings.TEMPLATES[0]["DIRS"] == [template_dir]
