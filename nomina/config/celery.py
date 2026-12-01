@@ -1,8 +1,9 @@
 import os
+from logging.config import dictConfig
 
 from celery import Celery
 from celery.schedules import crontab
-from celery.signals import task_postrun, task_prerun
+from celery.signals import setup_logging, task_postrun, task_prerun
 import structlog
 
 
@@ -22,6 +23,19 @@ app.conf.beat_schedule = {
         "schedule": crontab(minute=35, hour=17),
     },
 }
+
+
+@setup_logging.connect
+def use_django_logging(**_: object) -> None:
+    """Keep Django's LOGGING in the worker instead of Celery's own setup.
+
+    Without a receiver Celery reconfigures logging and the "celery" logger is
+    left with propagate=False and no handlers, so worker and task events
+    ("ready", "received", "succeeded") were never written.
+    """
+    from django.conf import settings
+
+    dictConfig(settings.LOGGING)
 
 
 @task_prerun.connect
