@@ -301,3 +301,7 @@ El reporte de cobertura se publica en el resumen del job de GitHub Actions.
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | Configuración Docker PostgreSQL |
 | `USE_POSTGRES_TESTS` | Booleano para forzar el uso de PostgreSQL en los tests |
 | `TEST_DATABASE_URL` | URL de conexión de la base de datos de pruebas (debe empezar con `test_`) |
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
